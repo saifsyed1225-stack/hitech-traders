@@ -16,7 +16,7 @@
       --danger: #b91c1c;
       --border: #e5e7eb;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
     header {
       background: var(--primary);
@@ -334,7 +334,7 @@
         return;
       }
 
-      isOwnerUser = user.uid === 38HsgtMlvzbeuyVGy8VSHAmTxEp2;
+      isOwnerUser = user.uid === OWNER_UID;
       userEmailEl.textContent = user.email || "";
       applyRoleUI();
 
