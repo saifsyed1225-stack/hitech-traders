@@ -441,6 +441,10 @@
             <label for="ledger-amount">Amount (Rs)</label>
             <input type="number" id="ledger-amount" min="0" step="any" placeholder="0" />
           </div>
+          <div class="grow">
+            <label for="ledger-photo-input">Payment / Receipt Photo</label>
+            <input type="file" id="ledger-photo-input" accept="image/*" capture="environment" />
+          </div>
           <div>
             <button type="button" id="ledger-add-credit-btn">+ Credit Due</button>
           </div>
@@ -448,6 +452,7 @@
             <button type="button" id="ledger-record-payment-btn" class="success">- Payment Received</button>
           </div>
         </div>
+        <img id="ledger-photo-preview" class="hidden" alt="Receipt preview" style="max-width: 140px; margin-top: 8px; border-radius: 6px; border: 1px solid #cbd5e1;" />
 
         <table>
           <thead>
@@ -455,6 +460,7 @@
               <th>Customer</th>
               <th>Phone</th>
               <th>Balance (Rs)</th>
+              <th>Receipt Photo</th>
               <th>WhatsApp</th>
               <th class="owner-only hidden">Action</th>
             </tr>
@@ -527,6 +533,7 @@
     let ledgerEntries = [];
     let currentBillRows = [];
     let pendingBillPhotoDataUrl = "";
+    let pendingLedgerPhotoDataUrl = "";
 
     const loginView = document.getElementById("login-view");
     const appView = document.getElementById("app-view");
@@ -539,7 +546,7 @@
     function escapeHtml(str) {
       const div = document.createElement("div");
       div.textContent = String(str ?? "");
-      return div.innerHTML.replace(/\x22/g, "&quot;").replace(/\x27/g, "&#39;");
+      return div.innerHTML.split(String.fromCharCode(34)).join(""").split(String.fromCharCode(39)).join("'");
     }
 
     function makeDocId(name) {
@@ -636,6 +643,19 @@
       }
       pendingBillPhotoDataUrl = await compressImageToDataUrl(file);
       preview.src = pendingBillPhotoDataUrl;
+      preview.classList.remove("hidden");
+    });
+
+    document.getElementById("ledger-photo-input").addEventListener("change", async (e) => {
+      const file = e.target.files ? e.target.files[0] : null;
+      const preview = document.getElementById("ledger-photo-preview");
+      if (!file) {
+        pendingLedgerPhotoDataUrl = "";
+        preview.classList.add("hidden");
+        return;
+      }
+      pendingLedgerPhotoDataUrl = await compressImageToDataUrl(file);
+      preview.src = pendingLedgerPhotoDataUrl;
       preview.classList.remove("hidden");
     });
 
@@ -824,8 +844,14 @@
         updatedAt: serverTimestamp()
       };
       if (phone) payload.phone = phone;
+      if (pendingLedgerPhotoDataUrl) {
+        payload.lastPaymentPhotoUrl = pendingLedgerPhotoDataUrl;
+      }
       await setDoc(doc(db, "ledger", custId), payload, { merge: true });
       document.getElementById("ledger-amount").value = "";
+      pendingLedgerPhotoDataUrl = "";
+      document.getElementById("ledger-photo-input").value = "";
+      document.getElementById("ledger-photo-preview").classList.add("hidden");
     }
 
     document.getElementById("ledger-add-credit-btn").addEventListener("click", () => adjustLedger(1));
@@ -902,6 +928,9 @@
           const tbody = document.getElementById("ledger-table-body");
           tbody.innerHTML = ledgerEntries.map((r) => {
             const custName = r.name || r.id;
+            const photoCell = r.lastPaymentPhotoUrl
+              ? "<a href=\"" + r.lastPaymentPhotoUrl + "\" target=\"_blank\" rel=\"noopener\">View Receipt</a>"
+              : "-";
             const waUrl = getWhatsAppLink(r.phone, custName, r.balance);
             const waCell = waUrl
               ? "<a href=\"" + waUrl + "\" target=\"_blank\" rel=\"noopener\" class=\"wa-link\">WhatsApp</a>"
@@ -912,6 +941,7 @@
               "<td>" + escapeHtml(custName) + "</td>" +
               "<td>" + escapeHtml(r.phone || "-") + "</td>" +
               "<td>Rs " + Number(r.balance || 0).toFixed(2) + "</td>" +
+              "<td>" + photoCell + "</td>" +
               "<td>" + waCell + "</td>" +
               "<td class=\"owner-only " + ownerClass + "\">" +
               "<button type=\"button\" class=\"danger\" data-del-ledger=\"" + r.id + "\">Delete</button>" +
@@ -965,4 +995,5 @@
     });
   </script>
 </body>
+</html>
 </html>
