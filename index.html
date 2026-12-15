@@ -268,6 +268,8 @@
       border-radius: 6px;
       font-size: 0.8rem;
       font-weight: 600;
+      border: none;
+      cursor: pointer;
     }
 
     .wa-link:hover {
@@ -383,6 +385,7 @@
           <div>Total: Rs <span id="bill-total-amount">0.00</span></div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" id="clear-bill-btn" class="secondary">Clear</button>
+            <button type="button" id="send-current-bill-wa-btn" class="wa-link">WhatsApp Bill + Photo</button>
             <button type="button" id="save-bill-btn" class="success">Save Bill & Deduct Stock</button>
           </div>
         </div>
@@ -442,7 +445,7 @@
             <input type="number" id="ledger-amount" min="0" step="any" placeholder="0" />
           </div>
           <div class="grow">
-            <label for="ledger-photo-input">Payment / Receipt Photo</label>
+            <label for="ledger-photo-input">Bill / Receipt Photo</label>
             <input type="file" id="ledger-photo-input" accept="image/*" capture="environment" />
           </div>
           <div>
@@ -452,7 +455,7 @@
             <button type="button" id="ledger-record-payment-btn" class="success">- Payment Received</button>
           </div>
         </div>
-        <img id="ledger-photo-preview" class="hidden" alt="Receipt preview" style="max-width: 140px; margin-top: 8px; border-radius: 6px; border: 1px solid #cbd5e1;" />
+        <img id="ledger-photo-preview" class="hidden" alt="Bill or receipt preview" style="max-width: 140px; margin-top: 8px; border-radius: 6px; border: 1px solid #cbd5e1;" />
 
         <table>
           <thead>
@@ -460,7 +463,7 @@
               <th>Customer</th>
               <th>Phone</th>
               <th>Balance (Rs)</th>
-              <th>Receipt Photo</th>
+              <th>Bill / Receipt Photo</th>
               <th>WhatsApp</th>
               <th class="owner-only hidden">Action</th>
             </tr>
@@ -479,6 +482,7 @@
               <th>Total (Rs)</th>
               <th>Type</th>
               <th>Bill Photo</th>
+              <th>WhatsApp</th>
               <th class="owner-only hidden">Action</th>
             </tr>
           </thead>
@@ -531,6 +535,7 @@
     let unsubscribers = [];
     let stockItems = [];
     let ledgerEntries = [];
+    let savedBills = [];
     let currentBillRows = [];
     let pendingBillPhotoDataUrl = "";
     let pendingLedgerPhotoDataUrl = "";
@@ -563,11 +568,81 @@
       return digits.length === 10 ? ("91" + digits) : digits;
     }
 
-    function getWhatsAppLink(phone, customerName, balance) {
-      const cleanPhone = formatWhatsAppPhone(phone);
-      if (!cleanPhone) return "";
-      const text = "Hello " + customerName + ", greeting from Hi-Tech Traders, Banjara Hills. Your current Khata balance is Rs " + Number(balance || 0).toFixed(2) + ". Thank you.";
-      return "https://wa.me/" + cleanPhone + "?text=" + encodeURIComponent(text);
+    function downloadPhotoDataUrl(dataUrl, fileName) {
+      if (!dataUrl) return;
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = fileName || "hi-tech-traders-bill.jpg";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function getCustomerBillPhoto(entry) {
+      if (entry && entry.lastBillPhotoUrl) return entry.lastBillPhotoUrl;
+      const targetName = String((entry && entry.name) || "").trim().toLowerCase();
+      if (!targetName) return "";
+      const matchingBill = savedBills.find(
+        (b) => b.photoUrl && String(b.customerName || "").trim().toLowerCase() === targetName
+      );
+      return matchingBill ? matchingBill.photoUrl : "";
+    }
+
+    function sendKhataBillPhotoOnWhatsApp(entry) {
+      const custName = entry.name || entry.id || "Customer";
+      const phone = formatWhatsAppPhone(entry.phone);
+      if (!phone) {
+        alert("Please add a 10-digit WhatsApp / phone number for " + custName + " first.");
+        return;
+      }
+
+      const photoUrl = getCustomerBillPhoto(entry);
+      const lines = [
+        "Hi-Tech Traders, Banjara Hills, Hyderabad",
+        "Hello " + custName + ",",
+        "Current Khata Balance: Rs " + Number(entry.balance || 0).toFixed(2)
+      ];
+
+      if (photoUrl) {
+        downloadPhotoDataUrl(photoUrl, makeDocId(custName) + "-bill-photo.jpg");
+        lines.push("Bill photo downloaded to your device - please attach it in this WhatsApp chat.");
+      }
+
+      lines.push("Thank you.");
+      const waUrl = "https://wa.me/" + phone + "?text=" + encodeURIComponent(lines.join("\n"));
+      window.open(waUrl, "_blank", "noopener");
+    }
+
+    function sendBillOnWhatsApp(billData) {
+      const phone = formatWhatsAppPhone(billData.customerPhone);
+      if (!phone) {
+        alert("Please enter a 10-digit WhatsApp / phone number first.");
+        return;
+      }
+
+      const itemsList = (billData.items || [])
+        .map((r) => "- " + (r.name || "Item") + " x " + Number(r.qty || 0) + " @ Rs " + Number(r.rate || 0).toFixed(2) + " = Rs " + (Number(r.rate || 0) * Number(r.qty || 0)).toFixed(2))
+        .join("\n");
+
+      const lines = [
+        "Hi-Tech Traders, Banjara Hills, Hyderabad",
+        "Customer: " + (billData.customerName || "Walk-in Customer"),
+        "Type: " + (billData.isCredit ? "Credit / Khata" : "Cash / Paid")
+      ];
+
+      if (itemsList) {
+        lines.push("Items:\n" + itemsList);
+      }
+
+      lines.push("Total: Rs " + Number(billData.total || 0).toFixed(2));
+
+      if (billData.photoUrl) {
+        downloadPhotoDataUrl(billData.photoUrl, makeDocId(billData.customerName || "bill") + "-photo.jpg");
+        lines.push("(Bill photo downloaded to your device - attach it in WhatsApp.)");
+      }
+
+      const waUrl = "https://wa.me/" + phone + "?text=" + encodeURIComponent(lines.join("\n"));
+      window.open(waUrl, "_blank", "noopener");
     }
 
     function compressImageToDataUrl(file, maxWidth = 800, quality = 0.65) {
@@ -738,6 +813,22 @@
       renderBillRows();
     });
 
+    document.getElementById("send-current-bill-wa-btn").addEventListener("click", () => {
+      const customerName = document.getElementById("bill-customer-name").value.trim() || "Walk-in Customer";
+      const customerPhone = document.getElementById("bill-customer-phone").value.trim();
+      const isCredit = document.getElementById("bill-credit-check").checked;
+      const total = currentBillRows.reduce((sum, r) => sum + Number(r.rate || 0) * Number(r.qty || 0), 0);
+
+      sendBillOnWhatsApp({
+        customerName: customerName,
+        customerPhone: customerPhone,
+        items: currentBillRows,
+        total: total,
+        isCredit: isCredit,
+        photoUrl: pendingBillPhotoDataUrl
+      });
+    });
+
     function resetBillForm() {
       currentBillRows = [];
       pendingBillPhotoDataUrl = "";
@@ -797,6 +888,7 @@
             updatedAt: serverTimestamp()
           };
           if (customerPhone) payload.phone = customerPhone;
+          if (pendingBillPhotoDataUrl) payload.lastBillPhotoUrl = pendingBillPhotoDataUrl;
           await setDoc(doc(db, "ledger", custId), payload, { merge: true });
         }
 
@@ -845,7 +937,7 @@
       };
       if (phone) payload.phone = phone;
       if (pendingLedgerPhotoDataUrl) {
-        payload.lastPaymentPhotoUrl = pendingLedgerPhotoDataUrl;
+        payload.lastBillPhotoUrl = pendingLedgerPhotoDataUrl;
       }
       await setDoc(doc(db, "ledger", custId), payload, { merge: true });
       document.getElementById("ledger-amount").value = "";
@@ -857,6 +949,52 @@
     document.getElementById("ledger-add-credit-btn").addEventListener("click", () => adjustLedger(1));
     document.getElementById("ledger-record-payment-btn").addEventListener("click", () => adjustLedger(-1));
 
+    function renderLedgerTable() {
+      const custDatalist = document.getElementById("customer-datalist");
+      custDatalist.innerHTML = ledgerEntries
+        .map((c) => "<option value=\"" + escapeHtml(c.name || c.id) + "\">Balance: Rs " + Number(c.balance || 0).toFixed(2) + "</option>")
+        .join("");
+
+      const tbody = document.getElementById("ledger-table-body");
+      tbody.innerHTML = ledgerEntries.map((r, idx) => {
+        const custName = r.name || r.id;
+        const billPhotoUrl = getCustomerBillPhoto(r);
+        const photoCell = billPhotoUrl
+          ? "<a href=\"" + billPhotoUrl + "\" target=\"_blank\" rel=\"noopener\">View Bill Photo</a>"
+          : "-";
+        const waCell = r.phone
+          ? "<button type=\"button\" class=\"wa-link\" data-wa-ledger=\"" + idx + "\">Send Bill + Photo</button>"
+          : "<span style=\"color: #64748b; font-size: 0.8rem;\">No phone</span>";
+        const ownerClass = isOwnerUser ? "" : "hidden";
+
+        return "<tr>" +
+          "<td>" + escapeHtml(custName) + "</td>" +
+          "<td>" + escapeHtml(r.phone || "-") + "</td>" +
+          "<td>Rs " + Number(r.balance || 0).toFixed(2) + "</td>" +
+          "<td>" + photoCell + "</td>" +
+          "<td>" + waCell + "</td>" +
+          "<td class=\"owner-only " + ownerClass + "\">" +
+          "<button type=\"button\" class=\"danger\" data-del-ledger=\"" + r.id + "\">Delete</button>" +
+          "</td>" +
+          "</tr>";
+      }).join("");
+
+      tbody.querySelectorAll("[data-wa-ledger]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const entry = ledgerEntries[Number(btn.dataset.waLedger)];
+          if (entry) sendKhataBillPhotoOnWhatsApp(entry);
+        });
+      });
+
+      tbody.querySelectorAll("[data-del-ledger]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!isOwnerUser) return;
+          if (!confirm("Delete this customer from Khata?")) return;
+          await deleteDoc(doc(db, "ledger", btn.dataset.delLedger));
+        });
+      });
+    }
+
     onAuthStateChanged(auth, (user) => {
       clearListeners();
       currentUser = user;
@@ -865,6 +1003,7 @@
         isOwnerUser = false;
         stockItems = [];
         ledgerEntries = [];
+        savedBills = [];
         currentBillRows = [];
         appView.classList.add("hidden");
         headerControls.style.display = "none";
@@ -920,56 +1059,23 @@
             .map((d) => ({ id: d.id, ...d.data() }))
             .sort((a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id)));
 
-          const custDatalist = document.getElementById("customer-datalist");
-          custDatalist.innerHTML = ledgerEntries
-            .map((c) => "<option value=\"" + escapeHtml(c.name || c.id) + "\">Balance: Rs " + Number(c.balance || 0).toFixed(2) + "</option>")
-            .join("");
-
-          const tbody = document.getElementById("ledger-table-body");
-          tbody.innerHTML = ledgerEntries.map((r) => {
-            const custName = r.name || r.id;
-            const photoCell = r.lastPaymentPhotoUrl
-              ? "<a href=\"" + r.lastPaymentPhotoUrl + "\" target=\"_blank\" rel=\"noopener\">View Receipt</a>"
-              : "-";
-            const waUrl = getWhatsAppLink(r.phone, custName, r.balance);
-            const waCell = waUrl
-              ? "<a href=\"" + waUrl + "\" target=\"_blank\" rel=\"noopener\" class=\"wa-link\">WhatsApp</a>"
-              : "<span style=\"color: #64748b; font-size: 0.8rem;\">No phone</span>";
-            const ownerClass = isOwnerUser ? "" : "hidden";
-
-            return "<tr>" +
-              "<td>" + escapeHtml(custName) + "</td>" +
-              "<td>" + escapeHtml(r.phone || "-") + "</td>" +
-              "<td>Rs " + Number(r.balance || 0).toFixed(2) + "</td>" +
-              "<td>" + photoCell + "</td>" +
-              "<td>" + waCell + "</td>" +
-              "<td class=\"owner-only " + ownerClass + "\">" +
-              "<button type=\"button\" class=\"danger\" data-del-ledger=\"" + r.id + "\">Delete</button>" +
-              "</td>" +
-              "</tr>";
-          }).join("");
-
-          tbody.querySelectorAll("[data-del-ledger]").forEach((btn) => {
-            btn.addEventListener("click", async () => {
-              if (!isOwnerUser) return;
-              if (!confirm("Delete this customer from Khata?")) return;
-              await deleteDoc(doc(db, "ledger", btn.dataset.delLedger));
-            });
-          });
-
+          renderLedgerTable();
           updateCustomerLookupBanner();
         })
       );
 
       unsubscribers.push(
         onSnapshot(query(collection(db, "bills"), orderBy("createdAt", "desc")), (snap) => {
-          const bills = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          savedBills = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           const tbody = document.getElementById("bills-table-body");
 
-          tbody.innerHTML = bills.map((b) => {
+          tbody.innerHTML = savedBills.map((b, idx) => {
             const photoCell = b.photoUrl
               ? "<a href=\"" + b.photoUrl + "\" target=\"_blank\" rel=\"noopener\">View Photo</a>"
               : "-";
+            const waBtn = b.customerPhone
+              ? "<button type=\"button\" class=\"wa-link\" data-wa-bill=\"" + idx + "\">WhatsApp</button>"
+              : "<span style=\"color: #64748b; font-size: 0.8rem;\">No phone</span>";
             const ownerClass = isOwnerUser ? "" : "hidden";
 
             return "<tr>" +
@@ -977,11 +1083,19 @@
               "<td>Rs " + Number(b.total || 0).toFixed(2) + "</td>" +
               "<td>" + (b.isCredit ? "Credit" : "Cash/Paid") + "</td>" +
               "<td>" + photoCell + "</td>" +
+              "<td>" + waBtn + "</td>" +
               "<td class=\"owner-only " + ownerClass + "\">" +
               "<button type=\"button\" class=\"danger\" data-del-bill=\"" + b.id + "\">Delete</button>" +
               "</td>" +
               "</tr>";
           }).join("");
+
+          tbody.querySelectorAll("[data-wa-bill]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const bill = savedBills[Number(btn.dataset.waBill)];
+              if (bill) sendBillOnWhatsApp(bill);
+            });
+          });
 
           tbody.querySelectorAll("[data-del-bill]").forEach((btn) => {
             btn.addEventListener("click", async () => {
@@ -990,10 +1104,11 @@
               await deleteDoc(doc(db, "bills", btn.dataset.delBill));
             });
           });
+
+          renderLedgerTable();
         })
       );
     });
   </script>
 </body>
-</html>
 </html>
