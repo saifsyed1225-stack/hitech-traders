@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hi-Tech Traders — POS & Khata</title>
+  <title>Hi-Tech Traders - POS & Khata</title>
   <style>
     * {
       box-sizing: border-box;
@@ -283,7 +283,7 @@
   <header>
     <div class="brand">
       <h1>Hi-Tech Traders</h1>
-      <p>Banjara Hills, Hyderabad — Billing, Stock & Khata</p>
+      <p>Banjara Hills, Hyderabad - Billing, Stock & Khata</p>
     </div>
     <div id="header-controls">
       <span id="role-badge" class="badge badge-staff">STAFF</span>
@@ -301,7 +301,7 @@
         <input type="email" id="login-email" required placeholder="owner@example.com" />
 
         <label for="login-password">Password</label>
-        <input type="password" id="login-password" required placeholder="••••••••" />
+        <input type="password" id="login-password" required placeholder="Password" />
 
         <div style="margin-top: 14px;">
           <button type="submit" style="width: 100%;">Sign In</button>
@@ -356,9 +356,9 @@
           <thead>
             <tr>
               <th>Item</th>
-              <th>Rate (₹)</th>
+              <th>Rate (Rs)</th>
               <th>Qty</th>
-              <th>Amount (₹)</th>
+              <th>Amount (Rs)</th>
               <th>Remove</th>
             </tr>
           </thead>
@@ -380,7 +380,7 @@
         </div>
 
         <div class="total-bar">
-          <div>Total: ₹<span id="bill-total-amount">0.00</span></div>
+          <div>Total: Rs <span id="bill-total-amount">0.00</span></div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" id="clear-bill-btn" class="secondary">Clear</button>
             <button type="button" id="save-bill-btn" class="success">Save Bill & Deduct Stock</button>
@@ -399,7 +399,7 @@
             <input type="text" id="stock-item-name" placeholder="e.g. OPC 53 Cement Bag" />
           </div>
           <div class="small">
-            <label for="stock-item-rate">Rate (₹)</label>
+            <label for="stock-item-rate">Rate (Rs)</label>
             <input type="number" id="stock-item-rate" min="0" step="any" placeholder="0" />
           </div>
           <div class="small">
@@ -415,7 +415,7 @@
           <thead>
             <tr>
               <th>Item</th>
-              <th>Rate (₹)</th>
+              <th>Rate (Rs)</th>
               <th>Available Stock</th>
               <th class="owner-only hidden">Action</th>
             </tr>
@@ -438,7 +438,7 @@
             <input type="tel" id="ledger-customer-phone" placeholder="10-digit mobile number" maxlength="15" />
           </div>
           <div class="small">
-            <label for="ledger-amount">Amount (₹)</label>
+            <label for="ledger-amount">Amount (Rs)</label>
             <input type="number" id="ledger-amount" min="0" step="any" placeholder="0" />
           </div>
           <div>
@@ -454,7 +454,7 @@
             <tr>
               <th>Customer</th>
               <th>Phone</th>
-              <th>Balance (₹)</th>
+              <th>Balance (Rs)</th>
               <th>WhatsApp</th>
               <th class="owner-only hidden">Action</th>
             </tr>
@@ -470,7 +470,7 @@
           <thead>
             <tr>
               <th>Customer</th>
-              <th>Total (₹)</th>
+              <th>Total (Rs)</th>
               <th>Type</th>
               <th>Bill Photo</th>
               <th class="owner-only hidden">Action</th>
@@ -547,20 +547,20 @@
         .trim()
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "_")
-        .replace(/^_+|_+$/g, "") || `doc_${Date.now()}`;
+        .replace(/^_+|_+$/g, "") || ("doc_" + Date.now());
     }
 
     function formatWhatsAppPhone(rawPhone) {
       const digits = String(rawPhone || "").replace(/\D/g, "");
       if (!digits) return "";
-      return digits.length === 10 ? `91${digits}` : digits;
+      return digits.length === 10 ? ("91" + digits) : digits;
     }
 
     function getWhatsAppLink(phone, customerName, balance) {
       const cleanPhone = formatWhatsAppPhone(phone);
       if (!cleanPhone) return "";
-      const text = `Hello ${customerName}, greeting from Hi-Tech Traders, Banjara Hills. Your current Khata balance is ₹${Number(balance || 0).toFixed(2)}. Thank you.`;
-      return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
+      const text = "Hello " + customerName + ", greeting from Hi-Tech Traders, Banjara Hills. Your current Khata balance is Rs " + Number(balance || 0).toFixed(2) + ". Thank you.";
+      return "https://wa.me/" + cleanPhone + "?text=" + encodeURIComponent(text);
     }
 
     function compressImageToDataUrl(file, maxWidth = 800, quality = 0.65) {
@@ -587,7 +587,7 @@
 
     function applyRoleUI() {
       roleBadge.textContent = isOwnerUser ? "OWNER" : "STAFF";
-      roleBadge.className = `badge ${isOwnerUser ? "badge-owner" : "badge-staff"}`;
+      roleBadge.className = "badge " + (isOwnerUser ? "badge-owner" : "badge-staff");
       document.querySelectorAll(".owner-only").forEach((el) => {
         el.classList.toggle("hidden", !isOwnerUser);
       });
@@ -600,17 +600,16 @@
       unsubscribers = [];
     }
 
-    // Tab switching
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
         document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
         btn.classList.add("active");
-        document.getElementById(btn.dataset.tab)?.classList.add("active");
+        const target = document.getElementById(btn.dataset.tab);
+        if (target) target.classList.add("active");
       });
     });
 
-    // Auth login / logout
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       loginError.textContent = "";
@@ -627,9 +626,8 @@
       await signOut(auth);
     });
 
-    // Bill photo input
     document.getElementById("bill-photo-input").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
+      const file = e.target.files ? e.target.files[0] : null;
       const preview = document.getElementById("bill-photo-preview");
       if (!file) {
         pendingBillPhotoDataUrl = "";
@@ -641,7 +639,6 @@
       preview.classList.remove("hidden");
     });
 
-    // Customer lookup in Billing tab (shows balance & auto-fills saved phone)
     function updateCustomerLookupBanner() {
       const nameVal = document.getElementById("bill-customer-name").value.trim().toLowerCase();
       const phoneInput = document.getElementById("bill-customer-phone");
@@ -657,7 +654,7 @@
         if (!phoneInput.value.trim() && match.phone) {
           phoneInput.value = match.phone;
         }
-        banner.textContent = `Customer "${match.name}" Khata Balance: ₹${Number(match.balance || 0).toFixed(2)}${match.phone ? ` | Phone: ${match.phone}` : ""}`;
+        banner.textContent = "Customer \"" + match.name + "\" Khata Balance: Rs " + Number(match.balance || 0).toFixed(2) + (match.phone ? (" | Phone: " + match.phone) : "");
         banner.classList.remove("hidden");
       } else {
         banner.classList.add("hidden");
@@ -666,7 +663,6 @@
 
     document.getElementById("bill-customer-name").addEventListener("input", updateCustomerLookupBanner);
 
-    // Billing rows
     function renderBillRows() {
       const tbody = document.getElementById("bill-rows-body");
       let total = 0;
@@ -674,15 +670,13 @@
       tbody.innerHTML = currentBillRows.map((row, idx) => {
         const amount = Number(row.rate || 0) * Number(row.qty || 0);
         total += amount;
-        return `
-          <tr>
-            <td>${escapeHtml(row.name)}</td>
-            <td>₹${Number(row.rate || 0).toFixed(2)}</td>
-            <td>${Number(row.qty || 0)}</td>
-            <td>₹${amount.toFixed(2)}</td>
-            <td><button type="button" class="danger" data-remove-row="${idx}">X</button></td>
-          </tr>
-        `;
+        return "<tr>" +
+          "<td>" + escapeHtml(row.name) + "</td>" +
+          "<td>Rs " + Number(row.rate || 0).toFixed(2) + "</td>" +
+          "<td>" + Number(row.qty || 0) + "</td>" +
+          "<td>Rs " + amount.toFixed(2) + "</td>" +
+          "<td><button type=\"button\" class=\"danger\" data-remove-row=\"" + idx + "\">X</button></td>" +
+          "</tr>";
       }).join("");
 
       document.getElementById("bill-total-amount").textContent = total.toFixed(2);
@@ -716,7 +710,7 @@
         itemId: matched.id,
         name: matched.name,
         rate: Number(matched.rate || 0),
-        qty
+        qty: qty
       });
 
       searchInput.value = "";
@@ -738,7 +732,6 @@
 
     document.getElementById("clear-bill-btn").addEventListener("click", resetBillForm);
 
-    // Save bill + deduct stock + optional Khata credit
     document.getElementById("save-bill-btn").addEventListener("click", async () => {
       if (!currentUser) return;
       if (currentBillRows.length === 0) {
@@ -754,11 +747,11 @@
 
       try {
         await addDoc(collection(db, "bills"), {
-          customerName,
-          customerPhone,
+          customerName: customerName,
+          customerPhone: customerPhone,
           items: currentBillRows,
-          total,
-          isCredit,
+          total: total,
+          isCredit: isCredit,
           photoUrl: pendingBillPhotoDataUrl || "",
           createdBy: currentUser.uid,
           createdAt: serverTimestamp()
@@ -787,7 +780,7 @@
           await setDoc(doc(db, "ledger", custId), payload, { merge: true });
         }
 
-        statusBox.textContent = `Bill saved (₹${total.toFixed(2)}) and stock updated.`;
+        statusBox.textContent = "Bill saved (Rs " + total.toFixed(2) + ") and stock updated.";
         statusBox.classList.remove("hidden");
         resetBillForm();
       } catch (err) {
@@ -795,7 +788,6 @@
       }
     });
 
-    // Save stock item (Owner)
     document.getElementById("save-stock-btn").addEventListener("click", async () => {
       if (!isOwnerUser) return;
       const name = document.getElementById("stock-item-name").value.trim();
@@ -808,7 +800,7 @@
       const docId = makeDocId(name);
       await setDoc(
         doc(db, "stock", docId),
-        { name, rate, stock: stockQty, updatedAt: serverTimestamp() },
+        { name: name, rate: rate, stock: stockQty, updatedAt: serverTimestamp() },
         { merge: true }
       );
       document.getElementById("stock-item-name").value = "";
@@ -816,7 +808,6 @@
       document.getElementById("stock-item-qty").value = "";
     });
 
-    // Khata credit / payment buttons
     async function adjustLedger(delta) {
       if (!currentUser) return;
       const name = document.getElementById("ledger-customer-name").value.trim();
@@ -828,7 +819,7 @@
       }
       const custId = makeDocId(name);
       const payload = {
-        name,
+        name: name,
         balance: increment(delta * amount),
         updatedAt: serverTimestamp()
       };
@@ -840,7 +831,6 @@
     document.getElementById("ledger-add-credit-btn").addEventListener("click", () => adjustLedger(1));
     document.getElementById("ledger-record-payment-btn").addEventListener("click", () => adjustLedger(-1));
 
-    // Auth state listener
     onAuthStateChanged(auth, (user) => {
       clearListeners();
       currentUser = user;
@@ -864,7 +854,6 @@
       appView.classList.remove("hidden");
       headerControls.style.display = "flex";
 
-      // Subscribe to Stock
       unsubscribers.push(
         onSnapshot(collection(db, "stock"), (snap) => {
           stockItems = snap.docs
@@ -873,20 +862,21 @@
 
           const datalist = document.getElementById("stock-datalist");
           datalist.innerHTML = stockItems
-            .map((i) => `<option value="${escapeHtml(i.name || i.id)}">₹${Number(i.rate || 0)} | Stock: ${Number(i.stock || 0)}</option>`)
+            .map((i) => "<option value=\"" + escapeHtml(i.name || i.id) + "\">Rs " + Number(i.rate || 0) + " | Stock: " + Number(i.stock || 0) + "</option>")
             .join("");
 
           const tbody = document.getElementById("stock-table-body");
-          tbody.innerHTML = stockItems.map((i) => `
-            <tr>
-              <td>${escapeHtml(i.name || i.id)}</td>
-              <td>₹${Number(i.rate || 0).toFixed(2)}</td>
-              <td>${Number(i.stock || 0)}</td>
-              <td class="owner-only ${isOwnerUser ? "" : "hidden"}">
-                <button type="button" class="danger" data-del-stock="${i.id}">Delete</button>
-              </td>
-            </tr>
-          `).join("");
+          tbody.innerHTML = stockItems.map((i) => {
+            const ownerClass = isOwnerUser ? "" : "hidden";
+            return "<tr>" +
+              "<td>" + escapeHtml(i.name || i.id) + "</td>" +
+              "<td>Rs " + Number(i.rate || 0).toFixed(2) + "</td>" +
+              "<td>" + Number(i.stock || 0) + "</td>" +
+              "<td class=\"owner-only " + ownerClass + "\">" +
+              "<button type=\"button\" class=\"danger\" data-del-stock=\"" + i.id + "\">Delete</button>" +
+              "</td>" +
+              "</tr>";
+          }).join("");
 
           tbody.querySelectorAll("[data-del-stock]").forEach((btn) => {
             btn.addEventListener("click", async () => {
@@ -898,7 +888,6 @@
         })
       );
 
-      // Subscribe to Khata Ledger
       unsubscribers.push(
         onSnapshot(collection(db, "ledger"), (snap) => {
           ledgerEntries = snap.docs
@@ -907,7 +896,7 @@
 
           const custDatalist = document.getElementById("customer-datalist");
           custDatalist.innerHTML = ledgerEntries
-            .map((c) => `<option value="${escapeHtml(c.name || c.id)}">Balance: ₹${Number(c.balance || 0).toFixed(2)}</option>`)
+            .map((c) => "<option value=\"" + escapeHtml(c.name || c.id) + "\">Balance: Rs " + Number(c.balance || 0).toFixed(2) + "</option>")
             .join("");
 
           const tbody = document.getElementById("ledger-table-body");
@@ -915,20 +904,19 @@
             const custName = r.name || r.id;
             const waUrl = getWhatsAppLink(r.phone, custName, r.balance);
             const waCell = waUrl
-              ? `<a href="${waUrl}" target="_blank" rel="noopener" class="wa-link">WhatsApp</a>`
-              : `<span style="color: #64748b; font-size: 0.8rem;">No phone</span>`;
+              ? "<a href=\"" + waUrl + "\" target=\"_blank\" rel=\"noopener\" class=\"wa-link\">WhatsApp</a>"
+              : "<span style=\"color: #64748b; font-size: 0.8rem;\">No phone</span>";
+            const ownerClass = isOwnerUser ? "" : "hidden";
 
-            return `
-              <tr>
-                <td>${escapeHtml(custName)}</td>
-                <td>${escapeHtml(r.phone || "—")}</td>
-                <td>₹${Number(r.balance || 0).toFixed(2)}</td>
-                <td>${waCell}</td>
-                <td class="owner-only ${isOwnerUser ? "" : "hidden"}">
-                  <button type="button" class="danger" data-del-ledger="${r.id}">Delete</button>
-                </td>
-              </tr>
-            `;
+            return "<tr>" +
+              "<td>" + escapeHtml(custName) + "</td>" +
+              "<td>" + escapeHtml(r.phone || "-") + "</td>" +
+              "<td>Rs " + Number(r.balance || 0).toFixed(2) + "</td>" +
+              "<td>" + waCell + "</td>" +
+              "<td class=\"owner-only " + ownerClass + "\">" +
+              "<button type=\"button\" class=\"danger\" data-del-ledger=\"" + r.id + "\">Delete</button>" +
+              "</td>" +
+              "</tr>";
           }).join("");
 
           tbody.querySelectorAll("[data-del-ledger]").forEach((btn) => {
@@ -943,7 +931,6 @@
         })
       );
 
-      // Subscribe to Bills
       unsubscribers.push(
         onSnapshot(query(collection(db, "bills"), orderBy("createdAt", "desc")), (snap) => {
           const bills = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -951,20 +938,19 @@
 
           tbody.innerHTML = bills.map((b) => {
             const photoCell = b.photoUrl
-              ? `<a href="${b.photoUrl}" target="_blank" rel="noopener">View Photo</a>`
-              : "—";
+              ? "<a href=\"" + b.photoUrl + "\" target=\"_blank\" rel=\"noopener\">View Photo</a>"
+              : "-";
+            const ownerClass = isOwnerUser ? "" : "hidden";
 
-            return `
-              <tr>
-                <td>${escapeHtml(b.customerName || "Walk-in")}</td>
-                <td>₹${Number(b.total || 0).toFixed(2)}</td>
-                <td>${b.isCredit ? "Credit" : "Cash/Paid"}</td>
-                <td>${photoCell}</td>
-                <td class="owner-only ${isOwnerUser ? "" : "hidden"}">
-                  <button type="button" class="danger" data-del-bill="${b.id}">Delete</button>
-                </td>
-              </tr>
-            `;
+            return "<tr>" +
+              "<td>" + escapeHtml(b.customerName || "Walk-in") + "</td>" +
+              "<td>Rs " + Number(b.total || 0).toFixed(2) + "</td>" +
+              "<td>" + (b.isCredit ? "Credit" : "Cash/Paid") + "</td>" +
+              "<td>" + photoCell + "</td>" +
+              "<td class=\"owner-only " + ownerClass + "\">" +
+              "<button type=\"button\" class=\"danger\" data-del-bill=\"" + b.id + "\">Delete</button>" +
+              "</td>" +
+              "</tr>";
           }).join("");
 
           tbody.querySelectorAll("[data-del-bill]").forEach((btn) => {
