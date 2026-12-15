@@ -5,278 +5,616 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hi-Tech Traders — POS & Khata</title>
   <style>
-    :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --primary: #0f4c81;
-      --primary-dark: #093256;
-      --accent: #0d9488;
-      --danger: #b91c1c;
-      --border: #e5e7eb;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-    *, *::before, *::after { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f4f6f8;
+      color: #1a202c;
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+
     header {
-      background: var(--primary);
-      color: #fff;
+      background: #0f2942;
+      color: #ffffff;
       padding: 14px 18px;
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
     }
-    header h1 { margin: 0; font-size: 1.15rem; }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      opacity: 0.85;
+    }
+
+    #header-controls {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .badge {
-      background: rgba(255,255,255,0.18);
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
     }
-    .container { max-width: 1020px; margin: 18px auto; padding: 0 14px; }
+
+    .badge-owner {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .badge-staff {
+      background: #f59e0b;
+      color: #111827;
+    }
+
+    #user-email {
+      font-size: 0.82rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 18px auto;
+      padding: 0 14px;
+    }
+
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 16px;
       margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
     }
-    .login-box { max-width: 400px; margin: 48px auto; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: #0f2942;
+    }
+
+    #login-view {
+      max-width: 400px;
+      margin: 48px auto;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+
     input, select, button {
-      padding: 9px 11px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
+      font-family: inherit;
       font-size: 0.92rem;
     }
-    input, select { width: 100%; margin-bottom: 12px; background: #fff; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="tel"],
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid #0284c7;
+      border-color: #0284c7;
+    }
+
     button {
-      background: var(--primary);
-      color: #fff;
+      padding: 9px 14px;
       border: none;
+      border-radius: 7px;
+      background: #0284c7;
+      color: #ffffff;
       font-weight: 600;
       cursor: pointer;
     }
-    button:hover { background: var(--primary-dark); }
-    button.secondary { background: #e5e7eb; color: #111827; }
-    button.accent { background: var(--accent); }
-    button.danger { background: var(--danger); padding: 6px 10px; font-size: 0.8rem; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .tabs button.active { background: var(--accent); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
-    th { background: #f9fafb; font-weight: 700; }
-    .error { color: var(--danger); font-size: 0.85rem; margin-top: 6px; }
-    .hidden { display: none !important; }
-    .row-actions { display: flex; gap: 8px; align-items: center; }
+
+    button:hover {
+      background: #0369a1;
+    }
+
+    button.secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    button.secondary:hover {
+      background: #cbd5e1;
+    }
+
+    button.success {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    button.success:hover {
+      background: #15803d;
+    }
+
+    button.danger {
+      background: #dc2626;
+      color: #ffffff;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    button.danger:hover {
+      background: #b91c1c;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .tab-btn.active {
+      background: #0f2942;
+      color: #ffffff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .row > .grow {
+      flex: 1 1 200px;
+    }
+
+    .row > .small {
+      flex: 0 0 110px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .total-bar {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .error-text {
+      color: #dc2626;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+
+    .info-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0369a1;
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+
+    .wa-link {
+      display: inline-block;
+      background: #25d366;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .wa-link:hover {
+      background: #1ebe5d;
+    }
+
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
-
   <header>
-    <div>
-      <h1>Hi-Tech Traders — POS & Khata</h1>
+    <div class="brand">
+      <h1>Hi-Tech Traders</h1>
+      <p>Banjara Hills, Hyderabad — Billing, Stock & Khata</p>
     </div>
-    <div class="row-actions" id="header-controls" style="display:none;">
-      <span class="badge" id="role-badge">Role</span>
-      <span class="badge" id="user-email"></span>
-      <button class="secondary" id="logout-btn" type="button">Sign Out</button>
+    <div id="header-controls">
+      <span id="role-badge" class="badge badge-staff">STAFF</span>
+      <span id="user-email"></span>
+      <button type="button" id="logout-btn" class="secondary">Logout</button>
     </div>
   </header>
 
-  <!-- LOGIN VIEW (Shown before authentication; zero data rendered) -->
-  <div id="login-view" class="container">
-    <div class="card login-box">
-      <h2 style="margin-top:0;">Staff / Owner Sign In</h2>
-      <p style="color:var(--muted); font-size:0.88rem; margin-top:0;">
-        Authorized shop accounts only. Public access is disabled.
-      </p>
+  <div class="container">
+    <!-- LOGIN VIEW -->
+    <div id="login-view" class="card">
+      <h2>Sign In</h2>
       <form id="login-form">
         <label for="login-email">Email</label>
-        <input id="login-email" type="email" required autocomplete="username" />
+        <input type="email" id="login-email" required placeholder="owner@example.com" />
 
         <label for="login-password">Password</label>
-        <input id="login-password" type="password" required autocomplete="current-password" />
+        <input type="password" id="login-password" required placeholder="••••••••" />
 
-        <button type="submit" style="width:100%;">Sign In</button>
-        <div class="error" id="login-error"></div>
+        <div style="margin-top: 14px;">
+          <button type="submit" style="width: 100%;">Sign In</button>
+        </div>
+        <div id="login-error" class="error-text"></div>
       </form>
     </div>
-  </div>
 
-  <!-- APP VIEW (Only visible after Firebase Auth sign-in) -->
-  <div id="app-view" class="container hidden">
-    <div class="tabs">
-      <button type="button" class="active" data-tab="pos">1. Billing (POS)</button>
-      <button type="button" class="secondary" data-tab="stock">2. Stock & Rates</button>
-      <button type="button" class="secondary" data-tab="ledger">3. Credit (Khata)</button>
-      <button type="button" class="secondary" data-tab="bills">4. Bill Book</button>
-    </div>
-
-    <!-- TAB 1: POS -->
-    <div id="tab-pos" class="card">
-      <h3 style="margin-top:0;">Create Bill</h3>
-      <div class="grid-2">
-        <div>
-          <label for="pos-customer">Customer / Builder Name</label>
-          <input id="pos-customer" type="text" placeholder="e.g., Apex Builders" />
-        </div>
-        <div>
-          <label for="pos-rate-type">Rate Type</label>
-          <select id="pos-rate-type">
-            <option value="retail">Retail Rate</option>
-            <option value="contractor">Contractor Rate</option>
-          </select>
-        </div>
-        <div>
-          <label for="pos-item">Select Item</label>
-          <select id="pos-item"></select>
-        </div>
-        <div>
-          <label for="pos-qty">Quantity</label>
-          <input id="pos-qty" type="number" min="1" value="1" />
-        </div>
+    <!-- MAIN APP VIEW -->
+    <div id="app-view" class="hidden">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="tab-billing">1. Billing (POS)</button>
+        <button type="button" class="tab-btn" data-tab="tab-stock">2. Stock & Rates</button>
+        <button type="button" class="tab-btn" data-tab="tab-ledger">3. Credit (Khata)</button>
+        <button type="button" class="tab-btn" data-tab="tab-bills">4. Bill Book</button>
       </div>
-      <div class="row-actions" style="margin-bottom:12px;">
-        <button type="button" class="accent" id="add-to-bill-btn">Add Item to Bill</button>
-        <button type="button" id="save-bill-btn">Save Bill</button>
-        <label style="display:flex; align-items:center; gap:6px; margin:0; font-weight:500;">
-          <input type="checkbox" id="pos-credit" style="width:auto; margin:0;" /> Add to Credit (Khata)
-        </label>
-      </div>
-      <table>
-        <thead>
-          <tr><th>Item</th><th>Rate</th><th>Qty</th><th>Total</th><th></th></tr>
-        </thead>
-        <tbody id="bill-items-body"></tbody>
-      </table>
-      <p style="font-weight:700; font-size:1.05rem;">Grand Total: ₹<span id="bill-grand-total">0.00</span></p>
-      <div class="error" id="pos-error"></div>
-    </div>
 
-    <!-- TAB 2: STOCK & RATES (Owner edits/adds/deletes; Staff read-only) -->
-    <div id="tab-stock" class="card hidden">
-      <h3 style="margin-top:0;">Stock & Rates</h3>
-      <form id="stock-form" class="owner-only hidden">
-        <div class="grid-2">
-          <div>
-            <label for="item-name">Item Name</label>
-            <input id="item-name" type="text" required placeholder="e.g., OPC 53 Cement Bag" />
-          </div>
-          <div>
-            <label for="item-stock">Opening Stock Qty</label>
-            <input id="item-stock" type="number" min="0" required value="0" />
-          </div>
-          <div>
-            <label for="item-retail">Retail Price (₹)</label>
-            <input id="item-retail" type="number" step="0.01" min="0" required value="0" />
-          </div>
-          <div>
-            <label for="item-contractor">Contractor Price (₹)</label>
-            <input id="item-contractor" type="number" step="0.01" min="0" required value="0" />
-          </div>
-        </div>
-        <button type="submit">Save Item</button>
-      </form>
-      <table>
-        <thead>
-          <tr><th>Item</th><th>Stock</th><th>Retail (₹)</th><th>Contractor (₹)</th><th class="owner-only hidden">Action</th></tr>
-        </thead>
-        <tbody id="stock-table-body"></tbody>
-      </table>
-    </div>
+      <!-- TAB 1: BILLING -->
+      <section id="tab-billing" class="tab-panel active card">
+        <h2>New Bill</h2>
 
-    <!-- TAB 3: CREDIT / KHATA -->
-    <div id="tab-ledger" class="card hidden">
-      <h3 style="margin-top:0;">Customer Credit (Khata)</h3>
-      <form id="ledger-form" class="grid-2">
-        <div>
-          <label for="ledger-name">Customer Name</label>
-          <input id="ledger-name" type="text" required placeholder="Customer or Contractor Name" />
+        <div class="row">
+          <div class="grow">
+            <label for="bill-customer-name">Customer Name</label>
+            <input type="text" id="bill-customer-name" list="customer-datalist" placeholder="Walk-in or customer name" autocomplete="off" />
+            <datalist id="customer-datalist"></datalist>
+          </div>
+          <div class="grow">
+            <label for="bill-customer-phone">Customer WhatsApp / Phone</label>
+            <input type="tel" id="bill-customer-phone" placeholder="10-digit mobile number" maxlength="15" />
+          </div>
         </div>
-        <div>
-          <label for="ledger-amount">Amount (+ Debit / - Payment Received)</label>
-          <input id="ledger-amount" type="number" step="0.01" required placeholder="e.g., 5000 or -2000" />
-        </div>
-        <div style="grid-column: 1 / -1;">
-          <button type="submit">Update Khata Balance</button>
-        </div>
-      </form>
-      <table>
-        <thead>
-          <tr><th>Customer</th><th>Balance (₹)</th></tr>
-        </thead>
-        <tbody id="ledger-table-body"></tbody>
-      </table>
-    </div>
 
-    <!-- TAB 4: BILL BOOK (Delete restricted to Owner) -->
-    <div id="tab-bills" class="card hidden">
-      <h3 style="margin-top:0;">Saved Bills</h3>
-      <table>
-        <thead>
-          <tr><th>Date</th><th>Customer</th><th>Type</th><th>Total (₹)</th><th class="owner-only hidden">Delete</th></tr>
-        </thead>
-        <tbody id="bills-table-body"></tbody>
-      </table>
+        <div id="customer-balance-banner" class="info-box hidden"></div>
+
+        <div class="row" style="margin-top: 10px;">
+          <div class="grow">
+            <label for="item-search-input">Type & Select Item</label>
+            <input type="text" id="item-search-input" list="stock-datalist" placeholder="Type item name to search..." autocomplete="off" />
+            <datalist id="stock-datalist"></datalist>
+          </div>
+          <div class="small">
+            <label for="bill-item-qty">Qty</label>
+            <input type="number" id="bill-item-qty" min="0.01" step="any" value="1" />
+          </div>
+          <div>
+            <button type="button" id="add-searched-item-btn">Add Item</button>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Rate (₹)</th>
+              <th>Qty</th>
+              <th>Amount (₹)</th>
+              <th>Remove</th>
+            </tr>
+          </thead>
+          <tbody id="bill-rows-body"></tbody>
+        </table>
+
+        <div class="row" style="margin-top: 12px;">
+          <div class="grow">
+            <label for="bill-photo-input">Attach Bill Photo (Optional)</label>
+            <input type="file" id="bill-photo-input" accept="image/*" capture="environment" />
+            <img id="bill-photo-preview" class="hidden" alt="Bill preview" style="max-width: 140px; margin-top: 8px; border-radius: 6px; border: 1px solid #cbd5e1;" />
+          </div>
+          <div class="grow">
+            <label style="display: flex; align-items: center; gap: 8px; margin-top: 24px; cursor: pointer;">
+              <input type="checkbox" id="bill-credit-check" />
+              <span>Add to Credit / Khata (Unpaid / Partial)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="total-bar">
+          <div>Total: ₹<span id="bill-total-amount">0.00</span></div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="clear-bill-btn" class="secondary">Clear</button>
+            <button type="button" id="save-bill-btn" class="success">Save Bill & Deduct Stock</button>
+          </div>
+        </div>
+        <div id="billing-status" class="info-box hidden"></div>
+      </section>
+
+      <!-- TAB 2: STOCK & RATES -->
+      <section id="tab-stock" class="tab-panel card">
+        <h2>Stock & Rates</h2>
+
+        <div class="row owner-only hidden">
+          <div class="grow">
+            <label for="stock-item-name">Item Name</label>
+            <input type="text" id="stock-item-name" placeholder="e.g. OPC 53 Cement Bag" />
+          </div>
+          <div class="small">
+            <label for="stock-item-rate">Rate (₹)</label>
+            <input type="number" id="stock-item-rate" min="0" step="any" placeholder="0" />
+          </div>
+          <div class="small">
+            <label for="stock-item-qty">Stock</label>
+            <input type="number" id="stock-item-qty" min="0" step="any" placeholder="0" />
+          </div>
+          <div>
+            <button type="button" id="save-stock-btn" class="success">Save Stock</button>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Rate (₹)</th>
+              <th>Available Stock</th>
+              <th class="owner-only hidden">Action</th>
+            </tr>
+          </thead>
+          <tbody id="stock-table-body"></tbody>
+        </table>
+      </section>
+
+      <!-- TAB 3: CREDIT / KHATA -->
+      <section id="tab-ledger" class="tab-panel card">
+        <h2>Credit / Khata Ledger</h2>
+
+        <div class="row">
+          <div class="grow">
+            <label for="ledger-customer-name">Customer Name</label>
+            <input type="text" id="ledger-customer-name" list="customer-datalist" placeholder="Customer name" autocomplete="off" />
+          </div>
+          <div class="grow">
+            <label for="ledger-customer-phone">Phone / WhatsApp</label>
+            <input type="tel" id="ledger-customer-phone" placeholder="10-digit mobile number" maxlength="15" />
+          </div>
+          <div class="small">
+            <label for="ledger-amount">Amount (₹)</label>
+            <input type="number" id="ledger-amount" min="0" step="any" placeholder="0" />
+          </div>
+          <div>
+            <button type="button" id="ledger-add-credit-btn">+ Credit Due</button>
+          </div>
+          <div>
+            <button type="button" id="ledger-record-payment-btn" class="success">- Payment Received</button>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Phone</th>
+              <th>Balance (₹)</th>
+              <th>WhatsApp</th>
+              <th class="owner-only hidden">Action</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-table-body"></tbody>
+        </table>
+      </section>
+
+      <!-- TAB 4: BILL BOOK -->
+      <section id="tab-bills" class="tab-panel card">
+        <h2>Saved Bills</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Total (₹)</th>
+              <th>Type</th>
+              <th>Bill Photo</th>
+              <th class="owner-only hidden">Action</th>
+            </tr>
+          </thead>
+          <tbody id="bills-table-body"></tbody>
+        </table>
+      </section>
     </div>
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
       signInWithEmailAndPassword,
       signOut,
       onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
       collection,
-      addDoc,
-      setDoc,
       doc,
+      setDoc,
+      addDoc,
       deleteDoc,
       onSnapshot,
+      increment,
       serverTimestamp,
-      increment
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Your Firebase Web App config (syed-builds)
+    // Keep your Firebase project config below
     const firebaseConfig = {
-      apiKey: "AIzaSyAqVlFqoDreRzEK166KsNCeeDqVsdfl6w4",
+      apiKey: "YOUR_FIREBASE_API_KEY",
       authDomain: "syed-builds.firebaseapp.com",
       projectId: "syed-builds",
-      storageBucket: "syed-builds.firebasestorage.app",
-      messagingSenderId: "868377124272",
-      appId: "1:868377124272:web:e586b1166558c8eb600a75",
-      measurementId: "G-71VWXQN08R"
+      storageBucket: "syed-builds.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
     };
 
     const OWNER_UID = "38HsgtMlvzbeuyVGy8VSHAmTxEp2";
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
     let currentUser = null;
     let isOwnerUser = false;
-    let stockItems = [];
-    let currentBillRows = [];
     let unsubscribers = [];
+    let stockItems = [];
+    let ledgerEntries = [];
+    let currentBillRows = [];
+    let pendingBillPhotoDataUrl = "";
 
     const loginView = document.getElementById("login-view");
     const appView = document.getElementById("app-view");
     const headerControls = document.getElementById("header-controls");
     const roleBadge = document.getElementById("role-badge");
     const userEmailEl = document.getElementById("user-email");
+    const loginForm = document.getElementById("login-form");
     const loginError = document.getElementById("login-error");
 
-    document.getElementById("login-form").addEventListener("submit", async (e) => {
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
+    }
+
+    function makeDocId(name) {
+      return String(name || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "") || `doc_${Date.now()}`;
+    }
+
+    function formatWhatsAppPhone(rawPhone) {
+      const digits = String(rawPhone || "").replace(/\D/g, "");
+      if (!digits) return "";
+      return digits.length === 10 ? `91${digits}` : digits;
+    }
+
+    function getWhatsAppLink(phone, customerName, balance) {
+      const cleanPhone = formatWhatsAppPhone(phone);
+      if (!cleanPhone) return "";
+      const text = `Hello ${customerName}, greeting from Hi-Tech Traders, Banjara Hills. Your current Khata balance is ₹${Number(balance || 0).toFixed(2)}. Thank you.`;
+      return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
+    }
+
+    function compressImageToDataUrl(file, maxWidth = 800, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function applyRoleUI() {
+      roleBadge.textContent = isOwnerUser ? "OWNER" : "STAFF";
+      roleBadge.className = `badge ${isOwnerUser ? "badge-owner" : "badge-staff"}`;
+      document.querySelectorAll(".owner-only").forEach((el) => {
+        el.classList.toggle("hidden", !isOwnerUser);
+      });
+    }
+
+    function clearListeners() {
+      unsubscribers.forEach((unsub) => {
+        try { unsub(); } catch (_) {}
+      });
+      unsubscribers = [];
+    }
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab)?.classList.add("active");
+      });
+    });
+
+    // Auth login / logout
+    loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       loginError.textContent = "";
       const email = document.getElementById("login-email").value.trim();
@@ -292,41 +630,228 @@
       await signOut(auth);
     });
 
-    // Tabs
-    document.querySelectorAll(".tabs button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tabs button").forEach((b) => {
-          b.classList.remove("active");
-          b.classList.add("secondary");
-        });
-        btn.classList.add("active");
-        btn.classList.remove("secondary");
-
-        const target = btn.dataset.tab;
-        ["pos", "stock", "ledger", "bills"].forEach((t) => {
-          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== target);
-        });
-      });
+    // Bill photo input
+    document.getElementById("bill-photo-input").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      const preview = document.getElementById("bill-photo-preview");
+      if (!file) {
+        pendingBillPhotoDataUrl = "";
+        preview.classList.add("hidden");
+        return;
+      }
+      pendingBillPhotoDataUrl = await compressImageToDataUrl(file);
+      preview.src = pendingBillPhotoDataUrl;
+      preview.classList.remove("hidden");
     });
 
-    function clearListeners() {
-      unsubscribers.forEach((fn) => fn());
-      unsubscribers = [];
+    // Customer lookup in Billing tab (shows balance & auto-fills saved phone)
+    function updateCustomerLookupBanner() {
+      const nameVal = document.getElementById("bill-customer-name").value.trim().toLowerCase();
+      const phoneInput = document.getElementById("bill-customer-phone");
+      const banner = document.getElementById("customer-balance-banner");
+
+      if (!nameVal) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      const match = ledgerEntries.find((c) => (c.name || "").trim().toLowerCase() === nameVal);
+      if (match) {
+        if (!phoneInput.value.trim() && match.phone) {
+          phoneInput.value = match.phone;
+        }
+        banner.textContent = `Customer "${match.name}" Khata Balance: ₹${Number(match.balance || 0).toFixed(2)}${match.phone ? ` | Phone: ${match.phone}` : ""}`;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
     }
 
-    function applyRoleUI() {
-      roleBadge.textContent = isOwnerUser ? "OWNER" : "STAFF (LIMITED)";
-      document.querySelectorAll(".owner-only").forEach((el) => {
-        el.classList.toggle("hidden", !isOwnerUser);
+    document.getElementById("bill-customer-name").addEventListener("input", updateCustomerLookupBanner);
+
+    // Billing rows
+    function renderBillRows() {
+      const tbody = document.getElementById("bill-rows-body");
+      let total = 0;
+
+      tbody.innerHTML = currentBillRows.map((row, idx) => {
+        const amount = Number(row.rate || 0) * Number(row.qty || 0);
+        total += amount;
+        return `
+          <tr>
+            <td>${escapeHtml(row.name)}</td>
+            <td>₹${Number(row.rate || 0).toFixed(2)}</td>
+            <td>${Number(row.qty || 0)}</td>
+            <td>₹${amount.toFixed(2)}</td>
+            <td><button type="button" class="danger" data-remove-row="${idx}">X</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("bill-total-amount").textContent = total.toFixed(2);
+
+      tbody.querySelectorAll("[data-remove-row]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const index = Number(btn.dataset.removeRow);
+          currentBillRows.splice(index, 1);
+          renderBillRows();
+        });
       });
     }
 
+    document.getElementById("add-searched-item-btn").addEventListener("click", () => {
+      const searchInput = document.getElementById("item-search-input");
+      const qtyInput = document.getElementById("bill-item-qty");
+      const queryName = searchInput.value.trim().toLowerCase();
+      const qty = Number(qtyInput.value || 0);
+
+      const matched = stockItems.find((i) => (i.name || "").trim().toLowerCase() === queryName);
+      if (!matched) {
+        alert("Please type and pick a valid item from the list.");
+        return;
+      }
+      if (qty <= 0) {
+        alert("Quantity must be greater than 0.");
+        return;
+      }
+
+      currentBillRows.push({
+        itemId: matched.id,
+        name: matched.name,
+        rate: Number(matched.rate || 0),
+        qty
+      });
+
+      searchInput.value = "";
+      qtyInput.value = "1";
+      renderBillRows();
+    });
+
+    function resetBillForm() {
+      currentBillRows = [];
+      pendingBillPhotoDataUrl = "";
+      document.getElementById("bill-customer-name").value = "";
+      document.getElementById("bill-customer-phone").value = "";
+      document.getElementById("bill-credit-check").checked = false;
+      document.getElementById("bill-photo-input").value = "";
+      document.getElementById("bill-photo-preview").classList.add("hidden");
+      document.getElementById("customer-balance-banner").classList.add("hidden");
+      renderBillRows();
+    }
+
+    document.getElementById("clear-bill-btn").addEventListener("click", resetBillForm);
+
+    // Save bill + deduct stock + optional Khata credit
+    document.getElementById("save-bill-btn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      if (currentBillRows.length === 0) {
+        alert("Add at least one item to the bill.");
+        return;
+      }
+
+      const customerName = document.getElementById("bill-customer-name").value.trim() || "Walk-in Customer";
+      const customerPhone = document.getElementById("bill-customer-phone").value.trim();
+      const isCredit = document.getElementById("bill-credit-check").checked;
+      const total = currentBillRows.reduce((sum, r) => sum + Number(r.rate || 0) * Number(r.qty || 0), 0);
+      const statusBox = document.getElementById("billing-status");
+
+      try {
+        await addDoc(collection(db, "bills"), {
+          customerName,
+          customerPhone,
+          items: currentBillRows,
+          total,
+          isCredit,
+          photoUrl: pendingBillPhotoDataUrl || "",
+          createdBy: currentUser.uid,
+          createdAt: serverTimestamp()
+        });
+
+        for (const row of currentBillRows) {
+          if (!row.itemId) continue;
+          await setDoc(
+            doc(db, "stock", row.itemId),
+            {
+              stock: increment(-Number(row.qty || 0)),
+              updatedAt: serverTimestamp()
+            },
+            { merge: true }
+          );
+        }
+
+        if (isCredit) {
+          const custId = makeDocId(customerName);
+          const payload = {
+            name: customerName,
+            balance: increment(total),
+            updatedAt: serverTimestamp()
+          };
+          if (customerPhone) payload.phone = customerPhone;
+          await setDoc(doc(db, "ledger", custId), payload, { merge: true });
+        }
+
+        statusBox.textContent = `Bill saved (₹${total.toFixed(2)}) and stock updated.`;
+        statusBox.classList.remove("hidden");
+        resetBillForm();
+      } catch (err) {
+        alert("Failed to save bill: " + err.message);
+      }
+    });
+
+    // Save stock item (Owner)
+    document.getElementById("save-stock-btn").addEventListener("click", async () => {
+      if (!isOwnerUser) return;
+      const name = document.getElementById("stock-item-name").value.trim();
+      const rate = Number(document.getElementById("stock-item-rate").value || 0);
+      const stockQty = Number(document.getElementById("stock-item-qty").value || 0);
+      if (!name) {
+        alert("Enter item name.");
+        return;
+      }
+      const docId = makeDocId(name);
+      await setDoc(
+        doc(db, "stock", docId),
+        { name, rate, stock: stockQty, updatedAt: serverTimestamp() },
+        { merge: true }
+      );
+      document.getElementById("stock-item-name").value = "";
+      document.getElementById("stock-item-rate").value = "";
+      document.getElementById("stock-item-qty").value = "";
+    });
+
+    // Khata credit / payment buttons
+    async function adjustLedger(delta) {
+      if (!currentUser) return;
+      const name = document.getElementById("ledger-customer-name").value.trim();
+      const phone = document.getElementById("ledger-customer-phone").value.trim();
+      const amount = Number(document.getElementById("ledger-amount").value || 0);
+      if (!name || amount <= 0) {
+        alert("Enter customer name and a positive amount.");
+        return;
+      }
+      const custId = makeDocId(name);
+      const payload = {
+        name,
+        balance: increment(delta * amount),
+        updatedAt: serverTimestamp()
+      };
+      if (phone) payload.phone = phone;
+      await setDoc(doc(db, "ledger", custId), payload, { merge: true });
+      document.getElementById("ledger-amount").value = "";
+    }
+
+    document.getElementById("ledger-add-credit-btn").addEventListener("click", () => adjustLedger(1));
+    document.getElementById("ledger-record-payment-btn").addEventListener("click", () => adjustLedger(-1));
+
+    // Auth state listener
     onAuthStateChanged(auth, (user) => {
       clearListeners();
       currentUser = user;
+
       if (!user) {
         isOwnerUser = false;
         stockItems = [];
+        ledgerEntries = [];
         currentBillRows = [];
         appView.classList.add("hidden");
         headerControls.style.display = "none";
@@ -345,222 +870,116 @@
       // Subscribe to Stock
       unsubscribers.push(
         onSnapshot(collection(db, "stock"), (snap) => {
-          stockItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderStockAndDropdown();
+          stockItems = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+
+          const datalist = document.getElementById("stock-datalist");
+          datalist.innerHTML = stockItems
+            .map((i) => `<option value="${escapeHtml(i.name || i.id)}">₹${Number(i.rate || 0)} | Stock: ${Number(i.stock || 0)}</option>`)
+            .join("");
+
+          const tbody = document.getElementById("stock-table-body");
+          tbody.innerHTML = stockItems.map((i) => `
+            <tr>
+              <td>${escapeHtml(i.name || i.id)}</td>
+              <td>₹${Number(i.rate || 0).toFixed(2)}</td>
+              <td>${Number(i.stock || 0)}</td>
+              <td class="owner-only ${isOwnerUser ? "" : "hidden"}">
+                <button type="button" class="danger" data-del-stock="${i.id}">Delete</button>
+              </td>
+            </tr>
+          `).join("");
+
+          tbody.querySelectorAll("[data-del-stock]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              if (!isOwnerUser) return;
+              if (!confirm("Delete this stock item?")) return;
+              await deleteDoc(doc(db, "stock", btn.dataset.delStock));
+            });
+          });
         })
       );
 
-      // Subscribe to Credit Ledger
+      // Subscribe to Khata Ledger
       unsubscribers.push(
         onSnapshot(collection(db, "ledger"), (snap) => {
-          const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          ledgerEntries = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id)));
+
+          const custDatalist = document.getElementById("customer-datalist");
+          custDatalist.innerHTML = ledgerEntries
+            .map((c) => `<option value="${escapeHtml(c.name || c.id)}">Balance: ₹${Number(c.balance || 0).toFixed(2)}</option>`)
+            .join("");
+
           const tbody = document.getElementById("ledger-table-body");
-          tbody.innerHTML = rows.map((r) => `
-            <tr>
-              <td>${escapeHtml(r.name || r.id)}</td>
-              <td>₹${Number(r.balance || 0).toFixed(2)}</td>
-            </tr>
-          `).join("");
+          tbody.innerHTML = ledgerEntries.map((r) => {
+            const custName = r.name || r.id;
+            const waUrl = getWhatsAppLink(r.phone, custName, r.balance);
+            const waCell = waUrl
+              ? `<a href="${waUrl}" target="_blank" rel="noopener" class="wa-link">WhatsApp</a>`
+              : `<span style="color: #64748b; font-size: 0.8rem;">No phone</span>`;
+
+            return `
+              <tr>
+                <td>${escapeHtml(custName)}</td>
+                <td>${escapeHtml(r.phone || "—")}</td>
+                <td>₹${Number(r.balance || 0).toFixed(2)}</td>
+                <td>${waCell}</td>
+                <td class="owner-only ${isOwnerUser ? "" : "hidden"}">
+                  <button type="button" class="danger" data-del-ledger="${r.id}">Delete</button>
+                </td>
+              </tr>
+            `;
+          }).join("");
+
+          tbody.querySelectorAll("[data-del-ledger]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              if (!isOwnerUser) return;
+              if (!confirm("Delete this customer from Khata?")) return;
+              await deleteDoc(doc(db, "ledger", btn.dataset.delLedger));
+            });
+          });
+
+          updateCustomerLookupBanner();
         })
       );
 
       // Subscribe to Bills
       unsubscribers.push(
-        onSnapshot(collection(db, "bills"), (snap) => {
+        onSnapshot(query(collection(db, "bills"), orderBy("createdAt", "desc")), (snap) => {
           const bills = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           const tbody = document.getElementById("bills-table-body");
-          tbody.innerHTML = bills.map((b) => `
-            <tr>
-              <td>${escapeHtml(b.dateText || "")}</td>
-              <td>${escapeHtml(b.customer || "Walk-in")}</td>
-              <td>${escapeHtml(b.rateType || "retail")}</td>
-              <td>₹${Number(b.total || 0).toFixed(2)}</td>
-              <td class="owner-only ${isOwnerUser ? "" : "hidden"}">
-                <button type="button" class="danger" data-del-bill="${b.id}">Delete</button>
-              </td>
-            </tr>
-          `).join("");
+
+          tbody.innerHTML = bills.map((b) => {
+            const photoCell = b.photoUrl
+              ? `<a href="${b.photoUrl}" target="_blank" rel="noopener">View Photo</a>`
+              : "—";
+
+            return `
+              <tr>
+                <td>${escapeHtml(b.customerName || "Walk-in")}</td>
+                <td>₹${Number(b.total || 0).toFixed(2)}</td>
+                <td>${b.isCredit ? "Credit" : "Cash/Paid"}</td>
+                <td>${photoCell}</td>
+                <td class="owner-only ${isOwnerUser ? "" : "hidden"}">
+                  <button type="button" class="danger" data-del-bill="${b.id}">Delete</button>
+                </td>
+              </tr>
+            `;
+          }).join("");
 
           tbody.querySelectorAll("[data-del-bill]").forEach((btn) => {
             btn.addEventListener("click", async () => {
               if (!isOwnerUser) return;
+              if (!confirm("Delete this bill?")) return;
               await deleteDoc(doc(db, "bills", btn.dataset.delBill));
             });
           });
         })
       );
     });
-
-    function renderStockAndDropdown() {
-      const select = document.getElementById("pos-item");
-      const rateType = document.getElementById("pos-rate-type").value;
-      select.innerHTML = stockItems.map((item) => {
-        const rate = rateType === "contractor" ? item.contractorPrice : item.retailPrice;
-        return `<option value="${item.id}">${escapeHtml(item.name)} — ₹${Number(rate || 0).toFixed(2)} (Stock: ${item.stock ?? 0})</option>`;
-      }).join("");
-
-      const tbody = document.getElementById("stock-table-body");
-      tbody.innerHTML = stockItems.map((item) => `
-        <tr>
-          <td>${escapeHtml(item.name)}</td>
-          <td>${item.stock ?? 0}</td>
-          <td>${Number(item.retailPrice || 0).toFixed(2)}</td>
-          <td>${Number(item.contractorPrice || 0).toFixed(2)}</td>
-          <td class="owner-only ${isOwnerUser ? "" : "hidden"}">
-            <button type="button" class="danger" data-del-item="${item.id}">Delete</button>
-          </td>
-        </tr>
-      `).join("");
-
-      tbody.querySelectorAll("[data-del-item]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          if (!isOwnerUser) return;
-          await deleteDoc(doc(db, "stock", btn.dataset.delItem));
-        });
-      });
-    }
-
-    document.getElementById("pos-rate-type").addEventListener("change", renderStockAndDropdown);
-
-    // Owner adds stock item
-    document.getElementById("stock-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!isOwnerUser) return;
-      const name = document.getElementById("item-name").value.trim();
-      const stock = Number(document.getElementById("item-stock").value);
-      const retailPrice = Number(document.getElementById("item-retail").value);
-      const contractorPrice = Number(document.getElementById("item-contractor").value);
-      await addDoc(collection(db, "stock"), {
-        name,
-        stock,
-        retailPrice,
-        contractorPrice,
-        updatedAt: serverTimestamp()
-      });
-      e.target.reset();
-    });
-
-    // Add item to current bill
-    document.getElementById("add-to-bill-btn").addEventListener("click", () => {
-      const posError = document.getElementById("pos-error");
-      posError.textContent = "";
-      const itemId = document.getElementById("pos-item").value;
-      const qty = Number(document.getElementById("pos-qty").value);
-      const rateType = document.getElementById("pos-rate-type").value;
-      const item = stockItems.find((s) => s.id === itemId);
-      if (!item || qty <= 0) {
-        posError.textContent = "Select a valid item and quantity.";
-        return;
-      }
-      const rate = Number(rateType === "contractor" ? item.contractorPrice : item.retailPrice);
-      currentBillRows.push({
-        itemId: item.id,
-        name: item.name,
-        rate,
-        qty,
-        lineTotal: rate * qty
-      });
-      renderBillDraft();
-    });
-
-    function renderBillDraft() {
-      const tbody = document.getElementById("bill-items-body");
-      tbody.innerHTML = currentBillRows.map((r, idx) => `
-        <tr>
-          <td>${escapeHtml(r.name)}</td>
-          <td>₹${r.rate.toFixed(2)}</td>
-          <td>${r.qty}</td>
-          <td>₹${r.lineTotal.toFixed(2)}</td>
-          <td><button type="button" class="danger" data-rem="${idx}">X</button></td>
-        </tr>
-      `).join("");
-
-      tbody.querySelectorAll("[data-rem]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          currentBillRows.splice(Number(btn.dataset.rem), 1);
-          renderBillDraft();
-        });
-      });
-
-      const total = currentBillRows.reduce((sum, r) => sum + r.lineTotal, 0);
-      document.getElementById("bill-grand-total").textContent = total.toFixed(2);
-    }
-
-    // Save bill & optionally update credit ledger
-    document.getElementById("save-bill-btn").addEventListener("click", async () => {
-      const posError = document.getElementById("pos-error");
-      posError.textContent = "";
-      if (!currentUser || currentBillRows.length === 0) {
-        posError.textContent = "Add at least one item before saving the bill.";
-        return;
-      }
-      const customer = document.getElementById("pos-customer").value.trim() || "Walk-in";
-      const rateType = document.getElementById("pos-rate-type").value;
-      const addToCredit = document.getElementById("pos-credit").checked;
-      const total = currentBillRows.reduce((sum, r) => sum + r.lineTotal, 0);
-
-      try {
-        await addDoc(collection(db, "bills"), {
-          customer,
-          rateType,
-          items: currentBillRows,
-          total,
-          dateText: new Date().toLocaleString(),
-          createdBy: currentUser.uid,
-          createdAt: serverTimestamp()
-        });
-
-        if (addToCredit) {
-          const docId = customer.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "walk_in";
-          await setDoc(
-            doc(db, "ledger", docId),
-            {
-              name: customer,
-              balance: increment(total),
-              updatedAt: serverTimestamp()
-            },
-            { merge: true }
-          );
-        }
-
-        currentBillRows = [];
-        document.getElementById("pos-customer").value = "";
-        document.getElementById("pos-credit").checked = false;
-        renderBillDraft();
-      } catch (err) {
-        posError.textContent = err.message || "Could not save bill.";
-      }
-    });
-
-    // Update Khata balance directly
-    document.getElementById("ledger-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-      const name = document.getElementById("ledger-name").value.trim();
-      const delta = Number(document.getElementById("ledger-amount").value);
-      if (!name || Number.isNaN(delta)) return;
-
-      const docId = name.toLowerCase().replace(/[^a-z0-9]+/g, "_");
-      await setDoc(
-        doc(db, "ledger", docId),
-        {
-          name,
-          balance: increment(delta),
-          updatedAt: serverTimestamp()
-        },
-        { merge: true }
-      );
-      e.target.reset();
-    });
-
-    function escapeHtml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
   </script>
 </body>
 </html>
