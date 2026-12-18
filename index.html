@@ -60,6 +60,11 @@
       color: #ffffff;
     }
 
+    .badge-manager {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
     .badge-staff {
       background: #f59e0b;
       color: #111827;
@@ -401,7 +406,8 @@
           <div>
             <button type="button" id="add-searched-item-btn">Add Item</button>
           </div>
-          
+        </div>
+
         <table>
           <thead>
             <tr>
@@ -444,7 +450,7 @@
       <section id="tab-stock" class="tab-panel card">
         <h2>Stock & Rates</h2>
 
-        <div class="row owner-only hidden">
+        <div class="row can-edit-stock hidden">
           <div class="grow">
             <label for="stock-item-name">Item Name</label>
             <input type="text" id="stock-item-name" placeholder="e.g. OPC 53 Cement Bag" />
@@ -507,7 +513,7 @@
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" id="ledger-add-credit-btn">+ Credit Due</button>
-            <button type="button" id="ledger-record-payment-btn" class="success">- Payment Received</button>
+            <button type="button" id="ledger-record-payment-btn" class="success owner-only hidden">- Payment Received</button>
           </div>
         </div>
 
@@ -579,6 +585,7 @@
     };
 
     const OWNER_UID = "LOuuplEh1sgNgydrbE9OseCsysI2";
+    const MANAGER_UID = "Ou9HIPdGmENMXBLQhIdtNFy8QTB2";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -586,6 +593,7 @@
 
     let currentUser = null;
     let isOwnerUser = false;
+    let isManagerUser = false;
     let unsubscribers = [];
     let stockItems = [];
     let ledgerEntries = [];
@@ -605,7 +613,7 @@
     function escapeHtml(str) {
       const div = document.createElement("div");
       div.textContent = String(str ?? "");
-      return div.innerHTML.split(String.fromCharCode(34)).join("&quot;").split(String.fromCharCode(39)).join("&#39;");
+      return div.innerHTML.split(String.fromCharCode(34)).join(""").split(String.fromCharCode(39)).join("'");
     }
 
     function makeDocId(name) {
@@ -763,10 +771,23 @@
     }
 
     function applyRoleUI() {
-      roleBadge.textContent = isOwnerUser ? "OWNER" : "STAFF";
-      roleBadge.className = "badge " + (isOwnerUser ? "badge-owner" : "badge-staff");
+      if (isOwnerUser) {
+        roleBadge.textContent = "OWNER";
+        roleBadge.className = "badge badge-owner";
+      } else if (isManagerUser) {
+        roleBadge.textContent = "MANAGER";
+        roleBadge.className = "badge badge-manager";
+      } else {
+        roleBadge.textContent = "STAFF";
+        roleBadge.className = "badge badge-staff";
+      }
+
       document.querySelectorAll(".owner-only").forEach((el) => {
         el.classList.toggle("hidden", !isOwnerUser);
+      });
+
+      document.querySelectorAll(".can-edit-stock").forEach((el) => {
+        el.classList.toggle("hidden", !(isOwnerUser || isManagerUser));
       });
     }
 
@@ -1014,7 +1035,7 @@
     });
 
     document.getElementById("save-stock-btn").addEventListener("click", async () => {
-      if (!isOwnerUser) return;
+      if (!isOwnerUser && !isManagerUser) return;
       const name = document.getElementById("stock-item-name").value.trim();
       const rate = Number(document.getElementById("stock-item-rate").value || 0);
       const stockQty = Number(document.getElementById("stock-item-qty").value || 0);
@@ -1023,18 +1044,26 @@
         return;
       }
       const docId = makeDocId(name);
-      await setDoc(
-        doc(db, "stock", docId),
-        { name: name, rate: rate, stock: stockQty, updatedAt: serverTimestamp() },
-        { merge: true }
-      );
-      document.getElementById("stock-item-name").value = "";
-      document.getElementById("stock-item-rate").value = "";
-      document.getElementById("stock-item-qty").value = "";
+      try {
+        await setDoc(
+          doc(db, "stock", docId),
+          { name: name, rate: rate, stock: stockQty, updatedAt: serverTimestamp() },
+          { merge: true }
+        );
+        document.getElementById("stock-item-name").value = "";
+        document.getElementById("stock-item-rate").value = "";
+        document.getElementById("stock-item-qty").value = "";
+      } catch (err) {
+        alert("Failed to save stock: " + err.message);
+      }
     });
 
     async function adjustLedger(delta) {
       if (!currentUser) return;
+      if (delta < 0 && !isOwnerUser) {
+        alert("Only the Owner can record payments received.");
+        return;
+      }
       const name = document.getElementById("ledger-customer-name").value.trim();
       const phone = document.getElementById("ledger-customer-phone").value.trim();
       const amount = Number(document.getElementById("ledger-amount").value || 0);
@@ -1062,10 +1091,14 @@
         payload.billPhotos = mergedPhotos;
         payload.lastBillPhotoUrl = mergedPhotos[mergedPhotos.length - 1];
       }
-      await setDoc(doc(db, "ledger", custId), payload, { merge: true });
-      document.getElementById("ledger-amount").value = "";
-      pendingLedgerPhotoList = [];
-      renderPendingLedgerPhotos();
+      try {
+        await setDoc(doc(db, "ledger", custId), payload, { merge: true });
+        document.getElementById("ledger-amount").value = "";
+        pendingLedgerPhotoList = [];
+        renderPendingLedgerPhotos();
+      } catch (err) {
+        alert("Failed to update Khata: " + err.message);
+      }
     }
 
     document.getElementById("ledger-add-credit-btn").addEventListener("click", () => adjustLedger(1));
@@ -1125,6 +1158,7 @@
 
       if (!user) {
         isOwnerUser = false;
+        isManagerUser = false;
         stockItems = [];
         ledgerEntries = [];
         savedBills = [];
@@ -1136,6 +1170,7 @@
       }
 
       isOwnerUser = user.uid === OWNER_UID;
+      isManagerUser = user.uid === MANAGER_UID;
       userEmailEl.textContent = user.email || "";
       applyRoleUI();
 
@@ -1235,5 +1270,4 @@
     });
   </script>
 </body>
-</html>
 </html>
